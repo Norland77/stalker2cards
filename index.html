@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>S.T.A.L.K.E.R. 2 — Колекційні Карти</title>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Oswald:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0c08;
+            --bg2: #111408;
+            --bg3: #161a0e;
+            --panel: #1a1f10;
+            --border: #2a3318;
+            --border2: #3d4f1e;
+            --accent: #7ab22a;
+            --accent2: #a8d43a;
+            --accent-glow: rgba(122, 178, 42, 0.25);
+            --amber: #e8a020;
+            --red: #c0392b;
+            --text: #c8d4a0;
+            --text2: #8a9a68;
+            --text3: #5a6a48;
+            --card-have: #1a2410;
+            --card-missing: #120e08;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Share Tech Mono', monospace;
+            min-height: 100vh;
+            background-image:
+                    radial-gradient(ellipse at 20% 0%, rgba(80,120,20,0.08) 0%, transparent 50%),
+                    radial-gradient(ellipse at 80% 100%, rgba(60,100,10,0.06) 0%, transparent 50%);
+        }
+
+        /* ── HEADER ── */
+        header {
+            border-bottom: 1px solid var(--border2);
+            padding: 24px 32px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(10, 12, 8, 0.96);
+            backdrop-filter: blur(8px);
+        }
+        .header-inner {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+        .logo-block { flex: 0 0 auto; }
+        .logo-title {
+            font-family: 'Oswald', sans-serif;
+            font-weight: 700;
+            font-size: 22px;
+            letter-spacing: 3px;
+            color: var(--accent2);
+            text-transform: uppercase;
+            line-height: 1;
+        }
+        .logo-sub {
+            font-size: 10px;
+            color: var(--text3);
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin-top: 4px;
+        }
+        .header-sep {
+            width: 1px;
+            height: 40px;
+            background: var(--border2);
+            flex: 0 0 auto;
+        }
+        .stats-row {
+            display: flex;
+            gap: 28px;
+            flex: 1;
+            flex-wrap: wrap;
+        }
+        .stat-item { text-align: center; }
+        .stat-val {
+            font-family: 'Oswald', sans-serif;
+            font-size: 26px;
+            font-weight: 600;
+            color: var(--accent2);
+            line-height: 1;
+        }
+        .stat-val.red { color: var(--red); }
+        .stat-val.amber { color: var(--amber); }
+        .stat-label {
+            font-size: 9px;
+            color: var(--text3);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-top: 3px;
+        }
+        .progress-wrap {
+            flex: 1;
+            min-width: 200px;
+        }
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 10px;
+            color: var(--text3);
+            margin-bottom: 6px;
+            letter-spacing: 1px;
+        }
+        .progress-bar {
+            height: 6px;
+            background: var(--border);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+            transition: width 0.4s ease;
+            border-radius: 3px;
+            box-shadow: 0 0 8px var(--accent-glow);
+        }
+
+        /* ── TOOLBAR ── */
+        .toolbar {
+            max-width: 1400px;
+            margin: 20px auto 0;
+            padding: 0 32px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .filter-btn {
+            padding: 7px 16px;
+            border: 1px solid var(--border2);
+            background: var(--panel);
+            color: var(--text2);
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 11px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .filter-btn:hover { border-color: var(--accent); color: var(--accent); }
+        .filter-btn.active { border-color: var(--accent); background: rgba(122,178,42,0.1); color: var(--accent2); }
+        .search-wrap {
+            margin-left: auto;
+            position: relative;
+        }
+        .search-input {
+            background: var(--panel);
+            border: 1px solid var(--border2);
+            color: var(--text);
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 12px;
+            padding: 7px 12px 7px 32px;
+            width: 200px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .search-input:focus { border-color: var(--accent); }
+        .search-icon {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text3);
+            font-size: 13px;
+        }
+        .reset-btn {
+            padding: 7px 14px;
+            border: 1px solid var(--red);
+            background: transparent;
+            color: var(--red);
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 11px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .reset-btn:hover { background: rgba(192,57,43,0.1); }
+
+        /* ── GRID ── */
+        .grid {
+            max-width: 1400px;
+            margin: 24px auto 60px;
+            padding: 0 32px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 14px;
+        }
+
+        .card {
+            background: var(--card-missing);
+            border: 1px solid var(--border);
+            padding: 10px 10px 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+            overflow: hidden;
+            user-select: none;
+        }
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            background: var(--border2);
+            transition: background 0.2s;
+        }
+        .card:hover { border-color: var(--border2); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.5); }
+        .card.have {
+            background: var(--card-have);
+            border-color: var(--border2);
+        }
+        .card.have::before { background: var(--accent); }
+        .card.have:hover { border-color: var(--accent); box-shadow: 0 8px 24px var(--accent-glow); }
+
+        .card-num {
+            font-family: 'Oswald', sans-serif;
+            font-size: 11px;
+            color: var(--text3);
+            letter-spacing: 2px;
+            margin-bottom: 6px;
+        }
+        .card.have .card-num { color: var(--accent); }
+
+        .card-name {
+            font-family: 'Oswald', sans-serif;
+            font-weight: 600;
+            font-size: 15px;
+            color: var(--text);
+            line-height: 1.2;
+            margin-bottom: 5px;
+        }
+        .card.have .card-name { color: var(--accent2); }
+
+        .card-type {
+            font-size: 10px;
+            color: var(--text3);
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        .card-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 4px;
+        }
+        .dup-label {
+            font-size: 10px;
+            color: var(--text3);
+            letter-spacing: 1px;
+        }
+        .card.have .dup-label { color: var(--text2); }
+        .dup-controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-left: auto;
+        }
+        .dup-btn {
+            width: 22px;
+            height: 22px;
+            border: 1px solid var(--border2);
+            background: transparent;
+            color: var(--text2);
+            font-family: 'Oswald', sans-serif;
+            font-size: 16px;
+            line-height: 1;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s;
+            flex-shrink: 0;
+        }
+        .dup-btn:hover { border-color: var(--accent); color: var(--accent2); background: rgba(122,178,42,0.08); }
+        .dup-count {
+            font-family: 'Oswald', sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--amber);
+            min-width: 18px;
+            text-align: center;
+        }
+        .card:not(.have) .dup-controls { opacity: 0.3; pointer-events: none; }
+
+        .card-check {
+            position: absolute;
+            top: 12px; right: 12px;
+            width: 18px; height: 18px;
+            border: 1px solid var(--border2);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 11px;
+            color: transparent;
+            transition: all 0.2s;
+            flex-shrink: 0;
+            z-index: 2;
+        }
+        .card.have .card-check {
+            background: var(--accent);
+            border-color: var(--accent2);
+            color: #0a0c08;
+        }
+
+        .card-img-wrap {
+            width: 100%;
+            aspect-ratio: 215 / 300;
+            margin-bottom: 10px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            position: relative;
+            background: var(--bg3);
+        }
+        .card-img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+            filter: saturate(0.6) brightness(0.65);
+            transition: filter 0.3s, opacity 0.3s;
+            opacity: 0;
+        }
+        .card-img.loaded { opacity: 1; }
+        .card:hover .card-img { filter: saturate(0.85) brightness(0.85); }
+        .card.have .card-img { filter: saturate(1) brightness(1); }
+        .card-img-fallback {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            color: var(--text3);
+            font-size: 10px;
+            letter-spacing: 1px;
+            pointer-events: none;
+        }
+        .card-img-fallback span { font-size: 22px; color: var(--border2); }
+        .card-img.loaded ~ .card-img-fallback { display: none; }
+        .card-view-link {
+            display: inline-block;
+            margin-bottom: 8px;
+            font-size: 10px;
+            color: var(--text3);
+            border: 1px solid var(--border2);
+            padding: 3px 8px;
+            text-decoration: none;
+            letter-spacing: 1px;
+            transition: all 0.2s;
+        }
+        .card-view-link:hover { color: var(--accent); border-color: var(--accent); }
+        .card.have .card-view-link { color: var(--text2); }
+
+        .hidden { display: none !important; }
+
+        /* ── CATEGORY HEADERS ── */
+        .cat-header {
+            grid-column: 1 / -1;
+            font-family: 'Oswald', sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: var(--text3);
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 8px;
+            margin-top: 12px;
+        }
+
+
+
+        /* ── INSTRUCTION BANNER ── */
+        .setup-banner {
+            max-width: 1400px;
+            margin: 16px auto 0;
+            padding: 0 32px;
+        }
+        .setup-banner-inner {
+            border: 1px solid var(--border2);
+            background: rgba(232,160,32,0.06);
+            padding: 12px 18px;
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+        }
+        .setup-banner-inner.ok {
+            border-color: var(--accent);
+            background: rgba(122,178,42,0.05);
+        }
+        .setup-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+        .setup-text { font-size: 11px; color: var(--text2); line-height: 1.7; }
+        .setup-text strong { color: var(--accent2); font-family: 'Oswald', sans-serif; letter-spacing: 1px; }
+        .setup-text code {
+            background: var(--bg3);
+            border: 1px solid var(--border2);
+            padding: 1px 6px;
+            font-family: 'Share Tech Mono', monospace;
+            color: var(--amber);
+            font-size: 11px;
+        }
+        .setup-close {
+            margin-left: auto;
+            flex-shrink: 0;
+            background: none;
+            border: none;
+            color: var(--text3);
+            cursor: pointer;
+            font-size: 16px;
+            padding: 0 0 0 10px;
+            line-height: 1;
+        }
+        .setup-close:hover { color: var(--text); }
+        @media (max-width: 600px) {
+            .setup-banner { padding: 0 16px; }
+        }
+        /* ── SYNC STATUS ── */
+        .sync-status {
+            font-size: 10px;
+            letter-spacing: 1.5px;
+            padding: 4px 10px;
+            border: 1px solid var(--border2);
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .sync-status.ok    { color: var(--accent);  border-color: var(--accent); }
+        .sync-status.loading { color: var(--amber);  border-color: var(--amber); animation: pulse 1s infinite; }
+        .sync-status.error { color: var(--red);    border-color: var(--red); }
+        @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+        /* ── SCANLINES OVERLAY ── */
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px);
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        /* ── TOAST ── */
+        #toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--panel);
+            border: 1px solid var(--accent);
+            color: var(--accent2);
+            padding: 10px 18px;
+            font-size: 12px;
+            letter-spacing: 1px;
+            opacity: 0;
+            transform: translateY(8px);
+            transition: all 0.3s;
+            pointer-events: none;
+            z-index: 1000;
+        }
+        #toast.show { opacity: 1; transform: translateY(0); }
+
+        @media (max-width: 600px) {
+            header { padding: 16px; }
+            .toolbar { padding: 0 16px; }
+            .grid { padding: 0 16px; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+            .stats-row { gap: 16px; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-inner">
+        <div class="logo-block">
+            <div class="logo-title">S.T.A.L.K.E.R. 2</div>
+            <div class="logo-sub">Колекційні Карти · АТБ</div>
+        </div>
+        <div class="header-sep"></div>
+        <div class="stats-row">
+            <div class="stat-item">
+                <div class="stat-val" id="stat-have">0</div>
+                <div class="stat-label">Зібрано</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-val red" id="stat-miss">48</div>
+                <div class="stat-label">Не вистачає</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-val amber" id="stat-dup">0</div>
+                <div class="stat-label">Дублікати</div>
+            </div>
+            <div class="progress-wrap">
+                <div class="progress-label">
+                    <span>Прогрес</span>
+                    <span id="stat-pct">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+                </div>
+            </div>
+        </div>
+        <span id="sync-status" class="sync-status loading">Завантаження...</span>
+    </div>
+</header>
+
+<div class="toolbar">
+    <button class="filter-btn active" data-filter="all">Всі (48)</button>
+    <button class="filter-btn" data-filter="have">Є в колекції</button>
+    <button class="filter-btn" data-filter="missing">Відсутні</button>
+    <button class="filter-btn" data-filter="dupes">З дублікатами</button>
+    <button class="reset-btn" id="reset-btn">↺ Скинути все</button>
+    <div class="search-wrap">
+        <span class="search-icon">⌕</span>
+        <input class="search-input" type="text" id="search-input" placeholder="Пошук карти...">
+    </div>
+</div>
+
+
+<div class="setup-banner" id="setup-banner">
+    <div class="setup-banner-inner" id="setup-banner-inner">
+        <span class="setup-icon">📁</span>
+        <div class="setup-text">
+            <strong>Як підключити фотографії карток</strong><br>
+            1. Скачай зображення карток з форуму (або скануй свої)<br>
+            2. Поклади їх у папку <code>cards/</code> поруч з цим HTML файлом<br>
+            3. Назви файли: <code>cards/1.webp</code>, <code>cards/2.webp</code> ... <code>cards/48.webp</code><br>
+            Також підійдуть: <code>card-1.jpg</code>, <code>card1.png</code> тощо — підбереться автоматично
+        </div>
+        <button class="setup-close" onclick="document.getElementById('setup-banner').style.display='none'" title="Закрити">×</button>
+    </div>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<div id="toast"></div>
+
+<script>
+    const IMGS = {
+        1:'3463-card-1.webp', 2:'3462-card-2.webp', 3:'3460-card-3.webp', 4:'3461-card-4.webp',
+        5:'3459-card-5.webp', 6:'3458-card-6.webp', 7:'3456-card-7.webp', 8:'3455-card-8.webp',
+        9:'3457-card-9.webp', 10:'3454-card-10.webp', 11:'3474-card-11.webp', 12:'3473-card-12.webp',
+        13:'3471-card-13.webp', 14:'3472-card-14.webp', 15:'3470-card-15.webp', 16:'3469-card-16.webp',
+        17:'3468-card-17.webp', 18:'3467-card-18.webp', 19:'3466-card-19.webp', 20:'3465-card-20.webp',
+        21:'3464-card-21.webp', 22:'3500-card-22.webp', 23:'3501-card-23.webp', 24:'3499-card-24.webp',
+        25:'3497-card-25.webp', 26:'3496-card-26.webp', 27:'3498-card-27.webp', 28:'3495-card-28.webp',
+        29:'3494-card-29.webp', 30:'3493-card-30.webp', 31:'3492-card-31.webp', 32:'3491-card-32.webp',
+        33:'3490-card-33.webp', 34:'3489-card-34.webp', 35:'3488-card-35.webp', 36:'3486-card-36.webp',
+        37:'3485-card-37.webp', 38:'3487-card-38.webp', 39:'3484-card-39.webp', 40:'3483-card-40.webp',
+        41:'3481-card-41.webp', 42:'3482-card-42.webp', 43:'3480-card-43.webp', 44:'3479-card-44.webp',
+        45:'3477-card-45.webp', 46:'3476-card-46.webp', 47:'3478-card-47.webp', 48:'3475-card-48.webp',
+    };
+    function getCardImg(id) { return `images/${IMGS[id]}`; }
+    function tryNextImg(imgEl, id) { imgEl.src = getCardImg(id); }
+
+    const CARDS = [
+        { id:1,  name:"Перші Експерименти",  type:"Подія" },
+        { id:2,  name:"Аномальна Зона",      type:"Подія" },
+        { id:3,  name:"Загони Евакуації",    type:"Подія" },
+        { id:4,  name:"Рейд Стрільця",       type:"Подія" },
+        { id:5,  name:"Війна Угруповань",    type:"Подія" },
+        { id:6,  name:"Випалювач Мізків",    type:"Подія" },
+        { id:7,  name:"С-Свідомість",        type:"Подія" },
+        { id:8,  name:"Операція Фарватер",   type:"Подія" },
+        { id:9,  name:"Скіф",                type:"Персонаж" },
+        { id:10, name:"Ріхтер",              type:"Персонаж" },
+        { id:11, name:"Коршунов",            type:"Персонаж" },
+        { id:12, name:"Далін",               type:"Персонаж" },
+        { id:13, name:"Шрам",                type:"Персонаж" },
+        { id:14, name:"Бродяга",             type:"Персонаж" },
+        { id:15, name:"Фауст",               type:"Персонаж" },
+        { id:16, name:"Стрілець",            type:"Персонаж" },
+        { id:17, name:"Доктор",              type:"Персонаж" },
+        { id:18, name:"Дегтярьов",           type:"Персонаж" },
+        { id:19, name:"Агата",               type:"Персонаж" },
+        { id:20, name:"Сидорович",           type:"Персонаж" },
+        { id:21, name:"Мавка",               type:"Персонаж" },
+        { id:22, name:"Воронін",             type:"Персонаж" },
+        { id:23, name:"Зулус",               type:"Персонаж" },
+        { id:24, name:"Миклуха",             type:"Персонаж" },
+        { id:25, name:"Варта",               type:"Фракція" },
+        { id:26, name:"Іскра",               type:"Фракція" },
+        { id:27, name:"Моноліт",             type:"Фракція" },
+        { id:28, name:"НДІЧАЗ",              type:"Фракція" },
+        { id:29, name:"Долг",                type:"Фракція" },
+        { id:30, name:"Воля",                type:"Фракція" },
+        { id:31, name:"Бандити",             type:"Фракція" },
+        { id:32, name:"Полудень",            type:"Фракція" },
+        { id:33, name:"Бункер",              type:"Дослідження" },
+        { id:34, name:"Х-18",                type:"Х-Лабораторії" },
+        { id:35, name:"Х-16",                type:"Х-Лабораторії" },
+        { id:36, name:"Х-3",                 type:"Х-Лабораторії" },
+        { id:37, name:"Х-11",                type:"Х-Лабораторії" },
+        { id:38, name:"Х-17",                type:"Х-Лабораторії" },
+        { id:39, name:"Х-5",                 type:"Х-Лабораторії" },
+        { id:40, name:"Дуга",                type:"Дослідження" },
+        { id:41, name:"Таченко",             type:"Персонаж" },
+        { id:42, name:"Х-7",                 type:"Х-Лабораторії" },
+        { id:43, name:"Фундамент",           type:"Х-Лабораторії" },
+        { id:44, name:"Х-19",                type:"Х-Лабораторії" },
+        { id:45, name:"Альфа",               type:"Артефакт" },
+        { id:46, name:"Грозова Ягода",       type:"Артефакт" },
+        { id:47, name:"Компас",              type:"Артефакт" },
+        { id:48, name:"Дивна Квітка",        type:"Артефакт" },
+    ];
+
+    const TOTAL = CARDS.length;
+    let state = {};
+    let _saveTimer = null;
+
+    async function loadState() {
+        setStatus('Завантаження...', 'loading');
+        try {
+            const result = await window.storage.get('stalker2-collection');
+            if (result && result.value) state = JSON.parse(result.value);
+        } catch(e) { /* немає даних або помилка - починаємо з нуля */ }
+        CARDS.forEach(c => { if (!state[c.id]) state[c.id] = { have: false, dups: 0 }; });
+        setStatus('Синхронізовано ✓', 'ok');
+        updateStats();
+        renderGrid();
+    }
+
+    function saveState() {
+        clearTimeout(_saveTimer);
+        setStatus('Збереження...', 'loading');
+        _saveTimer = setTimeout(async () => {
+            try {
+                await window.storage.set('stalker2-collection', JSON.stringify(state));
+                setStatus('Синхронізовано ✓', 'ok');
+            } catch(e) {
+                setStatus('Помилка збереження!', 'error');
+            }
+        }, 500);
+    }
+
+    function setStatus(msg, type) {
+        const el = document.getElementById('sync-status');
+        if (el) { el.textContent = msg; el.className = 'sync-status ' + type; }
+    }
+
+    function updateStats() {
+        const have = CARDS.filter(c => state[c.id].have).length;
+        const dups = CARDS.reduce((s,c) => s + (state[c.id].dups || 0), 0);
+        const miss = TOTAL - have;
+        const pct = Math.round(have / TOTAL * 100);
+        document.getElementById('stat-have').textContent = have;
+        document.getElementById('stat-miss').textContent = miss;
+        document.getElementById('stat-dup').textContent = dups;
+        document.getElementById('stat-pct').textContent = pct + '%';
+        document.getElementById('progress-fill').style.width = pct + '%';
+    }
+
+    function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(t._timer);
+        t._timer = setTimeout(() => t.classList.remove('show'), 2000);
+    }
+
+    let activeFilter = 'all';
+
+    function renderGrid() {
+        const grid = document.getElementById('grid');
+        grid.innerHTML = '';
+        const query = document.getElementById('search-input').value.toLowerCase();
+
+        CARDS.forEach(card => {
+            const s = state[card.id];
+            const matchFilter =
+                activeFilter === 'all' ||
+                (activeFilter === 'have' && s.have) ||
+                (activeFilter === 'missing' && !s.have) ||
+                (activeFilter === 'dupes' && s.dups > 0);
+            const matchSearch = !query ||
+                card.name.toLowerCase().includes(query) ||
+                card.type.toLowerCase().includes(query) ||
+                String(card.id).includes(query);
+
+            if (!matchFilter || !matchSearch) return;
+
+            const el = document.createElement('div');
+            el.className = 'card' + (s.have ? ' have' : '');
+            el.dataset.id = card.id;
+            el.innerHTML = `
+      <div class="card-check">✓</div>
+      <div class="card-img-wrap">
+        <img class="card-img" alt="${card.name}" loading="lazy"
+          onload="this.classList.add('loaded')">
+        <div class="card-img-fallback"><span>◈</span>[ фото ]</div>
+      </div>
+      <a class="card-view-link" href="${getCardImg(card.id)}" target="_blank" onclick="event.stopPropagation()">↗ переглянути фото</a>
+      <div class="card-num">№${String(card.id).padStart(2,'0')}</div>
+      <div class="card-name">${card.name}</div>
+      <div class="card-type">${card.type}</div>
+      <div class="card-controls">
+        <span class="dup-label">Дублі:</span>
+        <div class="dup-controls">
+          <button class="dup-btn minus-btn" data-id="${card.id}">−</button>
+          <span class="dup-count">${s.dups}</span>
+          <button class="dup-btn plus-btn" data-id="${card.id}">+</button>
+        </div>
+      </div>
+    `;
+            // Set src after element is in DOM to trigger onload/onerror correctly
+            tryNextImg(el.querySelector('.card-img'), card.id);
+
+            // Toggle have on card click (not on dup buttons)
+            el.addEventListener('click', (e) => {
+                if (e.target.classList.contains('dup-btn')) return;
+                s.have = !s.have;
+                if (!s.have) s.dups = 0;
+                saveState();
+                updateStats();
+                el.className = 'card' + (s.have ? ' have' : '');
+                el.querySelector('.card-check').textContent = s.have ? '✓' : '';
+                el.querySelector('.dup-count').textContent = s.dups;
+                // re-apply dup controls disabled state
+                el.querySelectorAll('.dup-btn').forEach(b => {
+                    b.parentElement.parentElement.querySelector('.dup-controls').style.opacity = s.have ? '' : '';
+                });
+                if (activeFilter !== 'all') applyFilter();
+                showToast(s.have ? `✓ Картка #${card.id} додана` : `✗ Картка #${card.id} видалена`);
+            });
+
+            el.querySelector('.minus-btn').addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (!s.have) return;
+                if (s.dups > 0) {
+                    s.dups--;
+                    saveState();
+                    el.querySelector('.dup-count').textContent = s.dups;
+                    updateStats();
+                }
+            });
+
+            el.querySelector('.plus-btn').addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (!s.have) return;
+                s.dups++;
+                saveState();
+                el.querySelector('.dup-count').textContent = s.dups;
+                updateStats();
+            });
+
+            grid.appendChild(el);
+        });
+
+        if (grid.children.length === 0) {
+            const empty = document.createElement('div');
+            empty.style.cssText = 'grid-column:1/-1;text-align:center;padding:60px;color:var(--text3);font-size:14px;letter-spacing:2px;';
+            empty.textContent = '[ КАРТИ НЕ ЗНАЙДЕНО ]';
+            grid.appendChild(empty);
+        }
+    }
+
+    function applyFilter() {
+        // Update button states
+        document.querySelectorAll('.filter-btn').forEach(b => {
+            b.classList.toggle('active', b.dataset.filter === activeFilter);
+        });
+        renderGrid();
+    }
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            activeFilter = btn.dataset.filter;
+            applyFilter();
+        });
+    });
+
+    document.getElementById('search-input').addEventListener('input', renderGrid);
+
+    document.getElementById('reset-btn').addEventListener('click', () => {
+        if (!confirm('Скинути всі дані колекції?')) return;
+        CARDS.forEach(c => state[c.id] = { have: false, dups: 0 });
+        saveState();
+        updateStats();
+        renderGrid();
+        showToast('Колекцію скинуто');
+    });
+
+    loadState(); // async — завантажує з хмари і рендерить сам
+</script>
+</body>
+</html>
