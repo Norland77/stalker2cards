@@ -439,6 +439,7 @@
         .sync-status.ok    { color: var(--accent);  border-color: var(--accent); }
         .sync-status.loading { color: var(--amber);  border-color: var(--amber); animation: pulse 1s infinite; }
         .sync-status.error { color: var(--red);    border-color: var(--red); }
+        .sync-status.amber { color: var(--amber); border-color: var(--amber); }
         @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
         /* ── SCANLINES OVERLAY ── */
         body::after {
@@ -509,7 +510,7 @@
                 </div>
             </div>
         </div>
-        <span id="sync-status" class="sync-status loading">Завантаження...</span>
+        <span id="sync-status" class="sync-status loading">...</span>
     </div>
 </header>
 
@@ -614,15 +615,26 @@
     ];
 
     const TOTAL = CARDS.length;
+    const API = 'https://stalker-cards-api.nikitafoka2017.workers.dev';
     let state = {};
     let _saveTimer = null;
 
     async function loadState() {
         setStatus('Завантаження...', 'loading');
         try {
-            const result = await window.storage.get('stalker2-collection');
-            if (result && result.value) state = JSON.parse(result.value);
-        } catch(e) { /* немає даних або помилка - починаємо з нуля */ }
+            // Спочатку завантажуємо з сервера
+            const res = await fetch(API);
+            if (res.ok) {
+                const data = await res.json();
+                state = data;
+            }
+        } catch(e) {
+            // Якщо немає інтернету — беремо з localStorage
+            try {
+                const raw = localStorage.getItem('stalker2-collection');
+                if (raw) state = JSON.parse(raw);
+            } catch(e2) {}
+        }
         CARDS.forEach(c => { if (!state[c.id]) state[c.id] = { have: false, dups: 0 }; });
         setStatus('Синхронізовано ✓', 'ok');
         updateStats();
@@ -632,14 +644,25 @@
     function saveState() {
         clearTimeout(_saveTimer);
         setStatus('Збереження...', 'loading');
+        // Одразу зберігаємо локально щоб не втратити
+        try { localStorage.setItem('stalker2-collection', JSON.stringify(state)); } catch(e) {}
+        // Через 800мс відправляємо на сервер
         _saveTimer = setTimeout(async () => {
             try {
-                await window.storage.set('stalker2-collection', JSON.stringify(state));
-                setStatus('Синхронізовано ✓', 'ok');
+                const res = await fetch(API, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(state),
+                });
+                if (res.ok) {
+                    setStatus('Синхронізовано ✓', 'ok');
+                } else {
+                    setStatus('Помилка сервера!', 'error');
+                }
             } catch(e) {
-                setStatus('Помилка збереження!', 'error');
+                setStatus('Збережено локально', 'amber');
             }
-        }, 500);
+        }, 800);
     }
 
     function setStatus(msg, type) {
@@ -789,7 +812,7 @@
         showToast('Колекцію скинуто');
     });
 
-    loadState(); // async — завантажує з хмари і рендерить сам
+    loadState(); // async
 </script>
 </body>
 </html>
